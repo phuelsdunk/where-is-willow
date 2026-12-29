@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where is Willow?</title>
+<meta name="claude:search" content="A hidden picture game, like a Wimmelbild, about Willow, a grumpy girl with a big striped bow who plays hide-and-seek at a school for outcasts. A clickable picture story tells where she comes from. Then the player picks one of ten busy pictures (classroom, library, Day of the Dead cemetery, woods, pool, museum, kitchen, fair, frozen lake, ghost ship), finds Willow and solves small riddles with hints and solutions. Every picture has its own spooky jazz music.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="story" class="screen" hidden aria-label="The story of Willow">
+  <div id="page"></div>
+  <div id="say"><p id="line" aria-live="polite"></p></div>
+  <div id="turn"><button id="prev" class="btn">Back</button><div id="dots" aria-hidden="true"></div><button id="fwd" class="btn main">Next</button></div>
+  <button id="skip" class="btn">Skip</button>
+</section>
+
+<section id="menu" class="screen" hidden aria-label="Choose a picture">
+  <header><svg viewBox="-22 -16 44 32" aria-hidden="true" stroke="#403d4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M-3 3L-9 13L-4 11L-1 14L0 4L3 14L6 11L10 13L3 3Z" fill="#66636f"/><path d="M-2 0Q-10 -13 -18 -10Q-20 0 -17 8Q-9 9 -2 0Z" fill="#f6f0e5"/><path d="M2 0Q10 -13 18 -10Q20 0 17 8Q9 9 2 0Z" fill="#f6f0e5"/><path d="M-14.5 -9Q-16 -1 -13.5 7M-9 -7Q-10.5 -1 -8.5 5M14.5 -9Q16 -1 13.5 7M9 -7Q10.5 -1 8.5 5" fill="none" stroke-width="3"/><ellipse rx="3.8" ry="4.6" fill="#66636f"/></svg><div><h1>Where is Willow?</h1><p id="mood"></p></div></header>
+  <ul id="levels"></ul>
+  <button id="go" class="btn main">Start</button>
+  <div id="more"><button id="again" class="link">Read the story again</button><button id="wipe" class="link">Clear these stars</button></div>
+</section>
+
+<section id="game" hidden>
+  <div id="stage" tabindex="0" role="application">
+    <div id="wait"></div><div id="world"></div><div id="halo" aria-hidden="true"></div>
+  </div>
+  <div id="top"><button id="badge" aria-label="Back to the pictures"><svg viewBox="-22 -16 44 32" aria-hidden="true" stroke="#403d4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M-3 3L-9 13L-4 11L-1 14L0 4L3 14L6 11L10 13L3 3Z" fill="#66636f"/><path d="M-2 0Q-10 -13 -18 -10Q-20 0 -17 8Q-9 9 -2 0Z" fill="#f6f0e5"/><path d="M2 0Q10 -13 18 -10Q20 0 17 8Q9 9 2 0Z" fill="#f6f0e5"/><path d="M-14.5 -9Q-16 -1 -13.5 7M-9 -7Q-10.5 -1 -8.5 5M14.5 -9Q16 -1 13.5 7M9 -7Q10.5 -1 8.5 5" fill="none" stroke-width="3"/><ellipse rx="3.8" ry="4.6" fill="#66636f"/></svg><span id="place"></span></button></div>
+  <nav id="zoom" aria-label="Zoom">
+  <button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+  <button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+  <button id="fit" aria-label="Show the whole picture"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+  <section id="clue"><div id="row"><div id="pic"><img src="img/willow.svg" alt="Willow, with black curls and a big striped bow"></div><p aria-live="polite"><b id="t1"></b><span id="t2"></span></p><button id="hint">Hint</button><button id="next">Next</button></div><ol id="cases" aria-label="Riddles"></ol></section>
+</section>
+
+<button id="sound" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="#403d4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><ellipse cx="6.6" cy="18" rx="2.8" ry="2.3" fill="#7a6f8c"/><ellipse cx="16.600" cy="16" rx="2.8" ry="2.3" fill="#7a6f8c"/><path class="off" d="M3.500 3.500l17 17" stroke="#a5505c" stroke-width="2.800"/></svg></button>
+<script src="game.js"></script>
+</body>
+</html>

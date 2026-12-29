@@ -1,0 +1,28 @@
+{
+"story":[
+"Long ago, Willow was the best hider in the whole valley.",
+"Only her little brother Wim could ever find her. He gave her the biggest bow in the world. “So I will always find you,” he said.",
+"One autumn evening she found the best hiding place of all: deep inside the old willow tree.",
+"She waited. She closed her eyes, only for a moment.",
+"When she climbed out, a hundred winters had gone by.",
+"Under the tree stood a small stone: “Willow. We never stopped looking.”",
+"“Found you,” said a raven with very bad manners. He knew a school for children who fit nowhere else.",
+"At Crooked Moon School, nobody is normal.",
+"Nobody even tries.",
+"And nobody asked why she never smiles. They asked what she likes to play.",
+"“Hide-and-seek,” said Willow. So now she hides, every single day.",
+"Not because she wants to be alone. She hides because, this time, somebody always comes looking."
+],
+"pictures":[
+{"id":"classroom","name":"The classroom","wait":"Lighting the candles…","startX":980},
+{"id":"library","name":"The library","wait":"Waking up the books…","startX":330},
+{"id":"cemetery","name":"The night of the dead","wait":"Inviting the ancestors…","startX":390},
+{"id":"woods","name":"The woods","wait":"Lighting the campfire…","startX":400},
+{"id":"pool","name":"The pool","wait":"Blowing up the rubber ducks…","startX":360},
+{"id":"museum","name":"The museum","wait":"Dusting the dinosaur…","startX":430},
+{"id":"kitchen","name":"The kitchen","wait":"Stirring the soup…","startX":450},
+{"id":"fair","name":"The fair","wait":"Winding up the carousel…","startX":400},
+{"id":"frozen","name":"The frozen lake","wait":"Waiting for the ice…","startX":960},
+{"id":"ship","name":"The ghost ship","wait":"Raising the ragged sails…","startX":400}
+]
+}

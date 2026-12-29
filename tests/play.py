@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Plays the real game in a phone-sized browser: story, menu, music and every riddle.
+python3 tests/play.py            everything
+python3 tests/play.py pool fair  only these pictures
+python3 tests/play.py --shots    also save screenshots of every answer to out/"""
+import sys,os,json,threading,functools,http.server,shutil
+from playwright.sync_api import sync_playwright
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));WEB=ROOT+'/web';OUT=ROOT+'/out';os.makedirs(OUT,exist_ok=True)
+shots='--shots' in sys.argv;only=[a for a in sys.argv[1:] if a[0]!='-']
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=WEB));threading.Thread(target=srv.serve_forever,daemon=True).start()
+pics=json.load(open(WEB+'/data/pictures.json',encoding='utf8'));bad=[]
+def ok(c,msg):
+    if not c:bad.append(msg);print('  FAIL',msg)
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path=shutil.which('google-chrome') or None,args=['--no-sandbox'])
+    g=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True).new_page();g.set_default_timeout(9000)
+    g.on('pageerror',lambda e:ok(0,f'script error: {e}'))
+    g.on('response',lambda r:ok(r.status<400 or 'googleapis' in r.url,f'{r.status} {r.url}'))
+    # a small window into the game, only for this test
+    js=open(WEB+'/game.js',encoding='utf8').read();end='told?menu():tell();';assert end in js
+    g.route('**/game.js',lambda r:r.fulfill(body=js.replace(end,'window.E=s=>eval(s);'+end),content_type='text/javascript'));ev=lambda s:g.evaluate('s=>E(s)',s)
+    g.goto(f'http://127.0.0.1:{srv.server_address[1]}/');g.wait_for_selector('#page svg')
+    for i in range(len(pics['story'])):
+        g.wait_for_timeout(120);ok(g.inner_text('#line')==pics['story'][i],f'story page {i+1}');g.click('#fwd')
+    ok(g.is_visible('#menu'),'menu after the story');ok(not ev('tune.paused'),'music plays after the first tap')
+    for n,pic in enumerate(pics['pictures']):
+        if only and pic['id'] not in only:continue
+        g.locator('.lv').nth(n).click();g.click('#go');g.wait_for_selector('#world svg');g.wait_for_timeout(350)
+        ok(ev('song')==pic['id'],pic['id']+': own music')
+        ok(ev("(()=>{const c=CASES[0],x=vw/2+(c.x-v.x)*v.k;return x<0||x>vw})()"),pic['id']+': Willow is on the first screen')
+        N=ev('CASES.length')
+        for i in range(N):
+            ev('pick(%d)'%i);ev('glide({x:W.x,y:W.y+20,k:2.2},0)');g.wait_for_timeout(90)
+            if i==3:g.click('#hint');ok(g.inner_text('#t2')==ev('W.hint'),f"{pic['id']} {i}: hint");g.click('#hint');ok(g.inner_text('#t1')=='Here!',f"{pic['id']} {i}: solution")
+            else:g.mouse.click(*ev('[vw/2+(W.x-v.x)*v.k,vh/2+(W.y-v.y)*v.k]'));ok(g.inner_text('#t1')==ev('W.won'),f"{pic['id']} {i}: tap finds {ev('W.name')}")
+            if shots:g.wait_for_timeout(900);g.screenshot(path=f"{OUT}/{pic['id']}-{i}.png")
+        ok(ev('done()'),pic['id']+': all riddles done');print(pic['id'],N,'riddles');g.click('#badge')
+    g.reload();g.wait_for_selector('.lv');ok(any(t.strip()[0]!='0' for t in g.locator('.lv small').all_inner_texts()),'stars are saved')
+    b.close()
+print('\n'.join(bad) or 'everything works');sys.exit(bool(bad))

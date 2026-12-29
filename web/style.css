@@ -87,3 +87,4 @@ body.telling #sound{right:auto;left:12px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .oops{position:fixed;inset:auto 16px 16px;text-align:center;color:#f6f0e5}
+#wipe:disabled{opacity:.6;text-decoration:none;cursor:default}

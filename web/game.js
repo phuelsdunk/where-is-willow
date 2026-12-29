@@ -132,14 +132,17 @@ addEventListener('keydown',e=>{if($('story').hidden||e.target.closest('button')&
 // ---- the pictures to choose from
 const MOOD=n=>n===0?'Willow is hiding. In ten places.':n===1?'Found once. She pretends not to care.':n<4?`Found ${n} times. She almost smiled.`:n<7?`Found ${n} times. She has started to count.`:n<10?`Found ${n} times. She hides a little worse now.`:'Found ten times. Somebody always comes looking.';
 const STAR=(c='#f4cf57',s='#8a6c35')=>`<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${starPath(11)}" fill="${c}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+let sure=false;
 function menu(){
   show('menu');cancelAnimationFrame(raf);
   $('mood').textContent=MOOD(prog.filter(p=>p.ok.has(0)).length);
   $('levels').innerHTML=LEVELS.map((l,i)=>`<li><button class="lv" data-i="${i}" aria-pressed="${i===L}"><img src="img/${l.id}.webp" alt=""><span><b>${l.name}</b><small>${STAR(prog[i].ok.size?undefined:'#e6dccb',prog[i].ok.size?undefined:'#8b8290')} ${prog[i].ok.size} of ${l.cases.length}</small></span></button></li>`).join('');
-  $('wipe').hidden=!(prog[L].ok.size+prog[L].seen.size);
+  sure=false;const any=prog.some(p=>p.ok.size+p.seen.size);$('wipe').disabled=!any;$('wipe').textContent=any?'Clear all stars':'No stars yet';
 }
 $('levels').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;L=+b.dataset.i;const f=document.activeElement===b;menu();if(f)$('levels').querySelectorAll('.lv')[L].focus()};
-$('go').onclick=()=>play(L);$('again').onclick=tell;$('wipe').onclick=()=>{prog[L].ok.clear();prog[L].seen.clear();keep();menu()};
+$('go').onclick=()=>play(L);$('again').onclick=tell;
+// clearing takes two taps, so nobody loses their stars by accident
+$('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='Really clear all? Tap again';return}for(const p of prog){p.ok.clear();p.seen.clear()}keep();menu();$('wipe').textContent='All stars are cleared'};
 let tuck=0,loaded=-1;
 function play(i){
   L=i;LV=LEVELS[i];CASES=LV.cases;solved=prog[i].ok;seen=prog[i].seen;show('game');vw=innerWidth;vh=innerHeight;

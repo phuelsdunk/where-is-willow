@@ -38,5 +38,9 @@ with sync_playwright() as p:
             if shots:g.wait_for_timeout(900);g.screenshot(path=f"{OUT}/{pic['id']}-{i}.png")
         ok(ev('done()'),pic['id']+': all riddles done');print(pic['id'],N,'riddles');g.click('#badge')
     g.reload();g.wait_for_selector('.lv');ok(any(t.strip()[0]!='0' for t in g.locator('.lv small').all_inner_texts()),'stars are saved')
+    if not only:
+        n=lambda:sum(int(t.strip().split()[0]) for t in g.locator('.lv small').all_inner_texts())
+        g.click('#wipe');ok(n()>0,'one tap must not clear the stars');g.click('#wipe');ok(n()==0,'two taps clear all stars');ok(g.is_visible('#wipe'),'the clear button stays')
+        g.reload();g.wait_for_selector('.lv');ok(n()==0,'stars stay cleared');ok(g.is_disabled('#wipe'),'nothing left to clear')
     b.close()
 print('\n'.join(bad) or 'everything works');sys.exit(bool(bad))

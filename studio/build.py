@@ -62,7 +62,9 @@ def thumb(name,x,y,w):
 def find(name):
     for i,r in enumerate(q for q in read(RID) if q['picture']==name):print(i,r['name'],'|',r['tag'] or '-',(r['x'],r['y'],r['rx'],r['ry']),'pin' if r['pin'] else '','|',r['ask'])
 def check():
-    bad=[];R=read(RID);d=read(PIC);K={'picture','name','tag','x','y','rx','ry','pin','ask','hint','won','end'}
+    bad=[];R=read(RID);d=read(PIC);loops=read(WEB+'data/loops.json');K={'picture','name','tag','x','y','rx','ry','pin','ask','hint','won','end'}
+    for n in['story']+[p['id'] for p in d['pictures']]:
+        if n not in loops:bad.append(f'{n}: no loop length, run python3 studio/music.py {n}')
     for p in d['pictures']:
         mine=[r for r in R if r['picture']==p['id']]
         for f in(f"levels/{p['id']}.svg",f"music/{p['id']}.mp3",f"img/{p['id']}.webp"):

@@ -21,14 +21,18 @@ with sync_playwright() as p:
     # a small window into the game, only for this test
     js=open(WEB+'/game.js',encoding='utf8').read();end='told?menu():tell();';assert end in js
     g.route('**/game.js',lambda r:r.fulfill(body=js.replace(end,'window.E=s=>eval(s);'+end),content_type='text/javascript'));ev=lambda s:g.evaluate('s=>E(s)',s)
+    def loop(n): # the music at both ends of the loop must be the same, or one hears the jump
+        g.wait_for_function("E('tune&&tune.buffer')")
+        d=ev("(()=>{const r=tune.buffer.sampleRate,x=tune.buffer.getChannelData(0),a=Math.round(tune.loopStart*r),b=Math.round(tune.loopEnd*r);let d=0,s=0;for(let i=-r*.05|0;i<r*.05;i++){d+=(x[a+i]-x[b+i])**2;s+=x[a+i]**2}return Math.sqrt(d/s)})()")
+        print(n,'loop seam',round(d,3));ok(d<.2,f'{n}: one hears the loop, difference {d:.2f}')
     g.goto(f'http://127.0.0.1:{srv.server_address[1]}/');g.wait_for_selector('#page svg')
     for i in range(len(pics['story'])):
         g.wait_for_timeout(120);ok(g.inner_text('#line')==pics['story'][i],f'story page {i+1}');g.click('#fwd')
-    ok(g.is_visible('#menu'),'menu after the story');ok(not ev('tune.paused'),'music plays after the first tap')
+    ok(g.is_visible('#menu'),'menu after the story');ok(ev("air.state==='running'"),'music plays after the first tap');loop('story')
     for n,pic in enumerate(pics['pictures']):
         if only and pic['id'] not in only:continue
         g.locator('.lv').nth(n).click();g.click('#go');g.wait_for_selector('#world svg');g.wait_for_timeout(350)
-        ok(ev('song')==pic['id'],pic['id']+': own music')
+        ok(ev('song')==pic['id'],pic['id']+': own music');loop(pic['id'])
         ok(ev("(()=>{const c=CASES[0],x=vw/2+(c.x-v.x)*v.k;return x<0||x>vw})()"),pic['id']+': Willow is on the first screen')
         N=ev('CASES.length')
         for i in range(N):

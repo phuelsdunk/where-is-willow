@@ -20,7 +20,7 @@ Status: **feature freeze**. Fix bugs and polish, no new features unless the owne
 | `studio/build.py` | the only command you need (run it without arguments for help) |
 | `studio/willow/` | library: `draw` lines, light, pencil · `things` props, animals · `people` kids, clothes, poses · `world` rooms, islands, furniture, Stage · `scenery` big one-off pieces |
 | `studio/levels/` | one short script per picture, plus `story.py` |
-| `studio/music.py` | one tune per picture |
+| `studio/music.py` | one tune per picture. Also writes `web/data/loops.json` (loop lengths, generated): never cut or re-encode an mp3 by hand |
 | `docs/rulebook.md` | the design rules. **Read it before drawing anything new** |
 | `docs/catalog.md` | how to use the functions, and all signatures |
 

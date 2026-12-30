@@ -1,9 +1,9 @@
 """One looping tune per picture, played by small home-made synths. python3 studio/music.py ship  -> web/music/ship.mp3 (needs ffmpeg)"""
-import numpy as np,re,sys,subprocess,wave
+import numpy as np,re,sys,subprocess,wave,json,multiprocessing
 from scipy.signal import lfilter,butter,sosfilt,fftconvolve
 import os,tempfile
 TMP=tempfile.gettempdir();WEB=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','web','music')
-SR=44100;R=np.random.default_rng(7)
+SR=44100;LAP=SR//4;R=np.random.default_rng(7)
 NN={'c':0,'d':2,'e':4,'f':5,'g':7,'a':9,'b':11}
 def hz(n):
     m=re.match(r'([a-g])([#b]?)(-?\d)',n);return 440*2**((NN[m[1]]+{'#':1,'b':-1,'':0}[m[2]]+12*(int(m[3])+1)-69)/12)
@@ -63,12 +63,14 @@ class Song:
         o=s.dry+s.w*np.stack([fftconvolve(s.wet[c],ir[c])[:s.N] for c in(0,1)])
         # the tail of the ending rings into the beginning, so the loop has no seam
         y=o[:,:s.L].copy();T=o[:,s.L:];y[:,:T.shape[1]]+=T
-        y=sosfilt(butter(1,lp,'low',fs=SR,output='sos'),y);y=sosfilt(butter(2,45,'high',fs=SR,output='sos'),y)
+        y=np.concatenate([y[:,-SR:],y],1) # the filters warm up on the ending, so they leave no seam either
+        y=sosfilt(butter(1,lp,'low',fs=SR,output='sos'),y);y=sosfilt(butter(2,45,'high',fs=SR,output='sos'),y)[:,SR:]
         y*=10**(lvl/20)/np.sqrt((y**2).mean());pk=np.abs(y).max();y=np.tanh(y/.8)*.8
-        f=80;y[:,:f]*=np.linspace(0,1,f);y[:,-f:]*=np.linspace(1,0,f)
+        # MP3 pads both ends with silence: add a quarter second of the ending in front and of the beginning behind, game.js loops between them
+        y=np.concatenate([y[:,-LAP:],y,y[:,:LAP]],1)
         w=wave.open(f'{TMP}/{name}.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y.T*32767).astype('<i2').tobytes());w.close()
         subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{TMP}/{name}.wav','-c:a','libmp3lame','-b:a','112k',f'{WEB}/{name}.mp3'],check=True)
-        print(name,round(s.L/SR,1),'s  peak before limit',round(pk,2))
+        print(name,round(s.L/SR,1),'s  peak before limit',round(pk,2));return name,s.L/SR
 # ================= instruments
 def per(f):P=SR/f;N=int(P);return N,min(.82,max(.18,P-N))
 def T_(d):return np.arange(int(d*SR))/SR
@@ -259,5 +261,9 @@ def ship(): # shanty for a crew that sank long ago
     s.sing("r/3 r/3 r/3 d5/1 e5/1 f#5/1 r/9 f5/1 e5/1 d5/1 r/24",mute_tpt,.28,.3,at=96,**BR);s.pl(A,pad,.12,.2,at=144);s.sing(A,ooh,.085,0,at=144,octave=.5,**lo)
     hits(s,[i*6 for i in range(32)],kick,.3);hits(s,[i*6+3 for i in range(32)],lambda:noiseb(.12,300,2400,35),.17);hits(s,[i*3+2 for i in range(64)],tap,.05,.3);hits(s,[10,43,70,100,131,160,185],creak,.05,-.5,1);hits(s,[0,96],lambda:bell(620),.05,.4,1);s.mix(wind(30,450),0,.03,-.5);s.mix(wind(30,400),31,.03,.5);return s
 ALL=dict(story=story,classroom=classroom,library=library,cemetery=cemetery,woods=woods,pool=pool,museum=museum,kitchen=kitchen,fair=fair,frozen=frozen,ship=ship)
+def make(n):return ALL[n]().save(n)
 if __name__=='__main__':
-    for n in sys.argv[1:] or ALL:ALL[n]().save(n)
+    # a fresh process per tune: the same random numbers, no matter which tunes are made together
+    with multiprocessing.get_context('spawn').Pool(min(4,multiprocessing.cpu_count()),maxtasksperchild=1) as p:new=dict(p.map(make,sys.argv[1:] or ALL,1))
+    F=os.path.join(WEB,'..','data','loops.json');d=json.load(open(F)) if os.path.exists(F) else {}
+    d.update(new);json.dump(d,open(F,'w'),indent=0,sort_keys=True)

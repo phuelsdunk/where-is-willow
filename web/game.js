@@ -1,7 +1,7 @@
 // Where is Willow? One picture at a time: look around, find things, earn stars.
 // Everything that is content lives in data/: pictures.json (story, levels) and riddles.json (what to find and where).
 const load=f=>fetch(f).then(r=>{if(!r.ok)throw r.status;return r.json()});
-Promise.all([load('data/pictures.json'),load('data/riddles.json')]).then(([{story:STORY,pictures},riddles])=>{
+Promise.all([load('data/pictures.json'),load('data/riddles.json'),load('data/loops.json')]).then(([{story:STORY,pictures},riddles,LOOPS])=>{
 // ================= words
 const WILLOW=['Not her. Willow never smiles.','Nope. Check the bow again.','Willow would like you to give up.','That one is not grumpy enough.'],NO=['Hmm, no. Look again.','A good guess, but no.','That one is innocent.','Nothing here. Or is there?'];
 // Scene units: every picture is 1400 x 1330. A riddle is one tap area: middle (x,y) and radius (rx,ry).
@@ -97,12 +97,23 @@ $('out').onclick=()=>glide({...v,k:Math.max(minK(),v.k/1.7)},280);
 $('fit').onclick=()=>glide({x:700,y:665,k:minK()},420);
 
 // ---- music: one tune per picture. Browsers only allow sound after a tap, so it starts with the first one.
-const tune=new Audio();tune.loop=true;tune.preload='auto';let music=box('willow-music')!==0,song='';
-const hum=()=>{if(music&&song&&tune.paused&&!document.hidden)tune.play().catch(()=>{})};
-function sing(s){if(s!==song){song=s;tune.pause();tune.src=`music/${s}.mp3`}hum()}
+// <audio loop> leaves a gap, so Web Audio loops it. Each file runs a quarter second past both ends of the loop (see music.py), so the jump is between two equal spots.
+const air=new AudioContext();let music=box('willow-music')!==0,song='',tune=null,playing='';
+if(navigator.audioSession)navigator.audioSession.type='playback'; // iPhone: play in silent mode too, like <audio> does
+function hum(){
+  if(!music||!song||document.hidden)return;
+  air.resume().catch(()=>{});if(playing===song)return;
+  try{tune.stop()}catch(e){} // nothing was playing yet
+  const s=playing=song,me=tune=air.createBufferSource();
+  fetch(`music/${s}.mp3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>air.decodeAudioData(b)).then(b=>{
+    if(tune!==me)return;
+    me.buffer=b;me.loop=true;me.loopStart=.125;me.loopEnd=.125+LOOPS[s];me.connect(air.destination);me.start(0,.25);
+  }).catch(()=>{if(tune===me)playing=''}); // the next tap tries again
+}
+function sing(s){song=s;hum()}
 const knob=()=>$('sound').setAttribute('aria-pressed',music);
-$('sound').onclick=e=>{e.stopPropagation();music=!music;box('willow-music',music?1:0);knob();music?hum():tune.pause()};knob();
-addEventListener('click',hum);document.addEventListener('visibilitychange',()=>document.hidden?tune.pause():hum());
+$('sound').onclick=e=>{e.stopPropagation();music=!music;box('willow-music',music?1:0);knob();music?hum():air.suspend()};knob();
+addEventListener('click',hum);document.addEventListener('visibilitychange',()=>document.hidden?air.suspend():hum());
 
 // ---- screens
 const show=id=>{for(const s of['story','menu','game'])$(s).hidden=s!==id;document.body.classList.toggle('telling',id==='story');sing(id==='game'?LV.id:'story')};

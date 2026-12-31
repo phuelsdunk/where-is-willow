@@ -40,6 +40,10 @@ with sync_playwright() as p:
             if i==3:g.click('#hint');ok(g.inner_text('#t2')==ev('W.hint'),f"{pic['id']} {i}: hint");g.click('#hint');ok(g.inner_text('#t1')=='Here!',f"{pic['id']} {i}: solution")
             else:g.mouse.click(*ev('[vw/2+(W.x-v.x)*v.k,vh/2+(W.y-v.y)*v.k]'));ok(g.inner_text('#t1')==ev('W.won'),f"{pic['id']} {i}: tap finds {ev('W.name')}")
             if shots:g.wait_for_timeout(900);g.screenshot(path=f"{OUT}/{pic['id']}-{i}.png")
+        if n==0:
+            box=lambda:g.is_visible('#cases')
+            ev('pick(0)');ok(box(),'a new riddle opens the box');g.mouse.move(200,300);g.mouse.down();g.mouse.move(200,340);g.mouse.up();ok(not box(),'dragging makes the box small')
+            g.click('#pic');ok(box(),'a tap makes the box big');g.mouse.move(200,300);g.mouse.wheel(0,100);g.wait_for_timeout(90);ok(not box(),'zooming makes the box small');g.click('#hint');ok(box(),'the hint opens the box')
         ok(ev('done()'),pic['id']+': all riddles done');print(pic['id'],N,'riddles');g.click('#badge')
     g.reload();g.wait_for_selector('.lv');ok(any(t.strip()[0]!='0' for t in g.locator('.lv small').all_inner_texts()),'stars are saved')
     if not only:

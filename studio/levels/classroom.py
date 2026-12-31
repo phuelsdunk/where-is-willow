@@ -236,7 +236,7 @@ def scene():
     w.put(296,34,base+G(top_,0,-105),260,14)
     N[0]+=1;leg=C(0,4,34,'#4b4760','none',0,11).replace('/>',' opacity=".2"/>')+G(cauld(),0,-4,.78)+G(dye(limb("M-6 0L-16 -34",'s',10)+limb("M6 0L20 -30",'s',10),dict(w='#f3eee5',z='#8a7a92'))+tint(B("M-20 -34h-6l-8 -10h16Z")+B("M18 -30h8l6 -11l-15 1Z"),'#6a5a50'),0,-39)
     w.put(300,738,leg,110,20)
-    ups=her('barty',arm='cross',mood='sleep',mouth='fang',ex='',nosh=1)
+    ups=tag('barty',her('barty',arm='shush',mouth='fang',tx=.35,ty=.3,ex=dot(20,-103,4.1,'#e4e0e6',K,1.8)+G(carrot(0,0,115),20,-109,1.7),nosh=1))
     w.put(500,296,C(0,2,20,'#4b4760','none',0,7).replace('/>',' opacity=".18"/>')+G(ups,0,-168,.92,1,180)+L("M-46 -170L46 -176",K,7)+L("M-46 -170L46 -176",'#b08e6f',3.4)+O("M-42 -175L-78 -182L-74 -170L-80 -158L-42 -165Z",'#c9b48c')+D_("M-46 -173L-72 -175M-46 -168L-72 -164",1.1)+D_("M-52 -192q6 -5 12 0M40 -194q6 -5 12 0",1.4),190,14)
     w.put(240,474,her('moss',tx=1,ty=.15,mood='kiss',mouth='kiss',arm='present',bt='n',ex=snail(-19,-70,.9))+G(froggy(1).replace('fill="#bccab0"','fill="#aebf9f"'),32,-54,.95)+''.join(tint(heart(x,y,s_),'#b58a9c') for x,y,s_ in((38,-104,1),(52,-116,.7),(30,-120,.6))),150,14)
     dn=bg('ruffle',('#8f7a9b','','#c9b48c'),'longwave','#c9b99f','#cfae92',mood='joy',mouth='grin',arm='none',lg='stripe',lc2='#8f7a9b',tx=.95,ty=.05)

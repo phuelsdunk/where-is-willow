@@ -67,6 +67,7 @@ stage.addEventListener('pointerdown',e=>{
 stage.addEventListener('pointermove',e=>{
   const p=P.get(e.pointerId);if(!p)return;const n={x:e.clientX,y:e.clientY};
   if(tap&&Math.hypot(n.x-tap.x,n.y-tap.y)>8)tap=null;
+  if(!tap)small(true);
   if(P.size===1){v.x-=(n.x-p.x)/v.k;v.y-=(n.y-p.y)/v.k;trail.push({t:e.timeStamp,...n});if(trail.length>6)trail.shift();P.set(e.pointerId,n);moved()}
   else if(P.size===2){
     const o=[...P].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(p.x-o.x,p.y-o.y),d1=Math.hypot(n.x-o.x,n.y-o.y);
@@ -86,7 +87,7 @@ function up(e){
   }
 }
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-stage.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(raf);zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)))},{passive:false});
+stage.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(raf);small(true);zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)))},{passive:false});
 stage.addEventListener('keydown',e=>{
   const s=90/v.k,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];
   if(m){e.preventDefault();v.x+=m[0];v.y+=m[1];moved()}
@@ -168,6 +169,10 @@ $('badge').onclick=menu;
 
 // ---- the search
 let n=0,mini=0,back=0,hinted=false;
+// The riddle box goes small while you look around, so it does not cover the picture.
+function small(on){clearTimeout(mini);document.body.classList.toggle('mini',on);$('pic').setAttribute('aria-expanded',!on)}
+$('clue').onclick=e=>{if(!e.target.closest('button'))small(false)};
+$('pic').onclick=()=>small(!document.body.classList.contains('mini'));
 const inside=(p,t,pad)=>((p.x-t.x)/(t.rx+pad))**2+((p.y-t.y)/(t.ry+pad))**2<=1;
 function check(px,py){
   if(found||!svg)return;
@@ -176,6 +181,7 @@ function check(px,py){
   const d=document.createElement('div');d.className='miss';d.style.left=px+'px';d.style.top=py+'px';stage.append(d);setTimeout(()=>d.remove(),600);
   const other=CASES.some((c,i)=>i!==cur&&!solved.has(i)&&!seen.has(i)&&inside(p,c,2)),T=cur===0?WILLOW:NO;
   $('t2').textContent=other?'Interesting… remember this for another riddle.':T[n++%T.length];
+  if(other)small(false);
   clearTimeout(back);back=setTimeout(()=>{if(!found)$('t2').textContent=W.ask},2600);
 }
 const starPath=r=>'M'+Array.from({length:10},(_,i)=>{const q=i%2?r*.48:r,a=i*Math.PI/5;return (q*Math.sin(a)).toFixed(2)+' '+(-q*Math.cos(a)).toFixed(2)}).join('L')+'Z';
@@ -185,17 +191,17 @@ function draw(){
   $('cases').innerHTML=CASES.map((c,i)=>`<li><button data-i="${i}" class="${solved.has(i)?'ok':seen.has(i)?'seen':''}" aria-current="${i===cur}" aria-label="Riddle ${i+1}: ${c.name}${solved.has(i)?', solved':seen.has(i)?', solution shown':''}"><svg viewBox="-13 -13 26 26"><path d="${starPath(11)}"/></svg></button></li>`).join('');
 }
 function pick(i){
-  cur=i;W=CASES[i];found=hinted=false;$('hint').textContent='Hint';clearTimeout(mini);clearTimeout(back);
-  document.body.classList.remove('won','mini');halo.classList.remove('on');halo.innerHTML='';draw();
+  cur=i;W=CASES[i];found=hinted=false;$('hint').textContent='Hint';small(false);clearTimeout(back);
+  document.body.classList.remove('won');halo.classList.remove('on');halo.innerHTML='';draw();
 }
 function win(shown){
-  found=true;document.body.classList.add('won');if(shown){if(!solved.has(cur))seen.add(cur)}else{solved.add(cur);seen.delete(cur)}keep();draw();clearTimeout(back);
+  found=true;small(false);document.body.classList.add('won');if(shown){if(!solved.has(cur))seen.add(cur)}else{solved.add(cur);seen.delete(cur)}keep();draw();clearTimeout(back);
   const ringOf=(c,r,s,cls,off)=>`<g class="orbit ${cls}">`+Array.from({length:c},(_,i)=>{const a=(i+off)*2*Math.PI/c,z=s*(i%2?.72:1);return `<g transform="translate(${(r*Math.cos(a)).toFixed(1)} ${(r*Math.sin(a)).toFixed(1)}) rotate(${i*31%60-30})"><path class="tw" style="animation-delay:${-i*.23}s" d="${starPath(z)}" fill="#f4cf57" stroke="#8a6c35" stroke-width="1.3" stroke-linejoin="round"/></g>`}).join('')+'</g>';
   halo.innerHTML=`<svg viewBox="-85 -85 170 170"><g id="ring"><circle r="57" fill="none" stroke="#fbe9ae" stroke-width="7" opacity=".45"/><path d="M57 0C58 32 32 57 0 57C-32 58 -58 31 -57 0C-57 -32 -31 -58 1 -57C33 -57 58 -31 56 3" fill="none" stroke="#f4cf57" stroke-width="3" stroke-linecap="round"/>${ringOf(12,57,8,'',0)}${ringOf(7,73,4.6,'back',.5)}</g></svg>`;
   halo.classList.add('on');place();
   const all=done();
   $('t1').textContent=shown?'Here!':W.won;$('t2').textContent=(shown?'Well hidden, wasn’t it? Tap its star later to try again.':W.end);$('next').textContent=all?(L<LEVELS.length-1?'Next picture':'Finish'):'Next';
-  clearTimeout(mini);mini=setTimeout(()=>document.body.classList.add('mini'),4200);
+  mini=setTimeout(()=>small(true),4200);
   glide({x:W.x,y:W.y+(vh<700?14:0),k:Math.max(v.k,Math.min(vw,vh)/(300*Math.max(.62,haloSize())))},800);
 }
 $('next').onclick=()=>{
@@ -208,7 +214,7 @@ $('cases').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i
 $('hint').onclick=()=>{
   if(!svg)return;
   if(hinted)return win(true);
-  hinted=true;$('hint').textContent='Solution';clearTimeout(back);$('t2').textContent=W.hint;const k=Math.max(minK(),Math.min(vw,vh*.7)/430),s=W.x<700?1:-1;
+  hinted=true;small(false);$('hint').textContent='Solution';clearTimeout(back);$('t2').textContent=W.hint;const k=Math.max(minK(),Math.min(vw,vh*.7)/430),s=W.x<700?1:-1;
   glide({x:W.x+s*70,y:W.y-55,k},700);
 };
 addEventListener('resize',()=>{vw=innerWidth;vh=innerHeight;if(!$('game').hidden&&svg){clamp();sharpen()}});

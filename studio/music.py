@@ -260,7 +260,43 @@ def ship(): # shanty for a crew that sank long ago
     lo=dict(GV,att=.09,rel=.14,glide=.07,vib=(5,.007,.3),det=9);s.sing("d4+bb3+f3/3 c4+a3+f3/3 bb3+g3+d3/3 a3+f#3+d3/3 d4+bb3+f3/3 f4+c4+a3/3 d4+a3+f#3/6 eb4+bb3+g3/3 d4+bb3+f3/3 c4+g3+eb3/3 bb3+g3+d3/3 eb4+c4+g3/3 d4+bb3+g3/3 c4+a3+f#3/3 bb3+g3+d3/3",ooh,.095,0,at=96,**lo)
     s.sing("r/3 r/3 r/3 d5/1 e5/1 f#5/1 r/9 f5/1 e5/1 d5/1 r/24",mute_tpt,.28,.3,at=96,**BR);s.pl(A,pad,.12,.2,at=144);s.sing(A,ooh,.085,0,at=144,octave=.5,**lo)
     hits(s,[i*6 for i in range(32)],kick,.3);hits(s,[i*6+3 for i in range(32)],lambda:noiseb(.12,300,2400,35),.17);hits(s,[i*3+2 for i in range(64)],tap,.05,.3);hits(s,[10,43,70,100,131,160,185],creak,.05,-.5,1);hits(s,[0,96],lambda:bell(620),.05,.4,1);s.mix(wind(30,450),0,.03,-.5);s.mix(wind(30,400),31,.03,.5);return s
-ALL=dict(story=story,classroom=classroom,library=library,cemetery=cemetery,woods=woods,pool=pool,museum=museum,kitchen=kitchen,fair=fair,frozen=frozen,ship=ship)
+def maze(): # two voices that keep running after each other and never meet
+    s=Song(104,72,wet=.4);A="e5/.5 b4/.5 c5/.5 a4/.5 | b4/.5 g4/.5 a4/.5 f#4/.5 | g4/.5 e4/.5 f#4/.5 d#4/.5 | e4/1 r/1 | b4/.5 d5/.5 c#5/.5 e5/.5 | d5/.5 b4/.5 c5/.5 a4/.5 | b4/.5 g4/.5 f#4/.5 d#4/.5 | e4/1 b3/1 "
+    s.pl(A*4,marimba,.3,-.3);s.pl(A*3,pizz,.3,.35,at=20)
+    s.pl("e2/2 b2/2 g2/2 b2/2 g2/2 d2/2 b1/2 e2/2 "*4,bass,.5);s.pl("r/32 "+"g5+b5/2 r/2 f#5+a5/2 r/2 g5+b5/2 r/2 d#5+f#5/2 r/2 "*2,celesta,.08,.2)
+    s.sing("e4/4 d4/2 b3/2 | c4/4 b3/4 | g4/4 f#4/2 e4/2 | d#4/4 e4/4",bassoon,.1,.1,at=32,**BW)
+    hits(s,[i*2+1 for i in range(8,36)],lambda:block(),.05,-.2);s.mix(wind(24,700),0,.02,.3);hits(s,[14,46],owl,.05,.6,1.5);return s
+def halloween(): # a theremin that takes itself very seriously
+    s=Song(112,96,.1,wet=.45);U=["d4+f4+a4","d4+f4+a4","d4+g4+a#4","d4+f4+a4","c#4+e4+a4","d4+f4+a4","d4+g4+a#4","c#4+e4+a4"];Bs=["d2 a2","d2 a2","g2 d2","d2 a2","a1 e2","d2 a2","g2 d2","a1 a2"]
+    s.pl(' '.join(f"{a.split()[0]}/1 {u}?/1 {a.split()[1]}/1 {u}?/1" for a,u in zip(Bs*3,U*3)),pizz,.42,-.25)
+    M="a4/2 d5/1 e5/1 | f5/3 e5/1 | d5/1 a#4/1 g4/1 a#4/1 | a4/4 | c#5/2 e5/1 g5/1 | f5/2 d5/2 | a#4/1 d5/1 c#5/1 d5/1 | c#5/3 r/1 "
+    s.sing(M,saw_,.06,.15,at=16,glide=.12,vib=(6,.012,.1),att=.08,rel=.2);s.sing(M,saw_,.06,-.1,at=64,glide=.12,vib=(6,.012,.1),att=.08,rel=.2)
+    s.sing("d4+a3+f3/8 g3+a#3+d4/4 a3+d4+f4/4 a3+c#4+e4/4 a3+d4+f4/4 g3+a#3+d4/4 a3+c#4+e4/4",ooh,.07,0,at=48,**GV)
+    s.pl("r/48 d6/.5 a5/.5 f5/.5 a5/.5 r/2 | r/4 | a#5/.5 g5/.5 d5/.5 g5/.5 r/2 | r/4 | e6/.5 c#6/.5 a5/.5 c#6/.5 r/2",celesta,.09,.3)
+    hits(s,[i*4+q for i in range(4,24) for q in(1,3)],lambda:brush(),.05,.2);hits(s,[15,47,79],creak,.06,-.5,1.2);hits(s,[31,95-4],owl,.06,.6,1.5);s.mix(wind(26,600),0,.03,-.3);return s
+def beach(): # summer holidays, at midnight
+    s=Song(96,64,.12,wet=.4);U=[("c3","e4+g4+b4"),("a2","e4+g4+c5"),("d3","f4+a4+c5"),("g2","f4+a4+b4")]
+    s.pl(' '.join(f"{b_}/1.5 {b_}/.5 {b_}/2" for b_,u in U*4),bass,.5);s.pl(' '.join(f"r/.5 {u}?/.5 r/.5 {u}?/.5 r/.5 {u}?/.5 {u}?/1" for b_,u in U*4),gtr,.16,-.35)
+    M="e5/1 g5/.5 e5/.5 d5/1 b4/1 | c5/2 a4/1 g4/1 | a4/.5 c5/.5 d5/1 f5/1 e5/.5 d5/.5 | b4/3 r/1 | e5/1 g5/.5 a5/.5 g5/1 e5/1 | c5/1 e5/1 g5/2 | f5/.5 e5/.5 d5/1 a4/1 c5/1 | b4/1 d5/1 g4/2 "
+    s.pl(M,marimba,.34,.2);s.sing(M,clar,.09,.1,at=32,**BW);s.pl("r/32 "+"g5+b5/4 e5+g5/4 a5+c6/4 f5+b5/4 "*2,vibes,.09,.3)
+    n=len(range(0,40,8))
+    for i in range(0,64,16):s.mix(wind(9,900),i,.06,-.5 if i%32 else .5)
+    hits(s,[i+.5 for i in range(16,64)],lambda:hat(),.02,.3);hits(s,[i*4+2 for i in range(4,16)],lambda:brush(),.05);return s
+def camp(): # one guitar, one fire, far too many mountains
+    s=Song(84,72,wet=.5,size=2);C_=[("d2","a2","d4","f#4","a3"),("b1","b2","d4","f#4","b3"),("g2","b2","d4","g4","b3"),("a2","e3","c#4","e4","a3"),("f#2","a2","d4","f#4","a3"),("g2","b2","d4","g4","b3")]
+    s.pl(' '.join(f"{a}/.5 {e}/.5 {c}/.5 {d_}/.5 {b_}/.5 {c}/.5" for a,b_,c,d_,e in C_*4),gtr,.24,-.2)
+    M="a4/1 d5/1 e5/1 | f#5/2 e5/1 | d5/1 b4/1 g4/1 | a4/3 | f#5/1 a5/1 f#5/1 | g5/1 d5/1 b4/1 "
+    s.sing(M,clar,.1,.2,at=18,**BW);s.sing(M,violin,.09,.2,at=54,**BW);s.sing("d4+a3+f#3/3 d4+b3+f#3/3 d4+b3+g3/3 c#4+a3+e3/3 d4+a3+f#3/3 d4+b3+g3/3",ooh,.08,0,at=36,**GV);s.sing("d4+a3+f#3/3 d4+b3+f#3/3 d4+b3+g3/3 c#4+a3+e3/3 d4+a3+f#3/3 d4+b3+g3/3",aah,.07,0,at=54,**GV)
+    s.pl("a4/1 d5/1 e5/1 | f#5/2 e5/1 | d5/1 b4/1 g4/1 | a4/3 | f#5/1 a5/1 f#5/1 | g5/1 d5/1 b4/1",box,.09,.35,at=36)
+    hits(s,[5,17,29,41,53,65],cricket,.03,.6,.8);hits(s,[23,60],owl,.06,-.6,1.5);s.mix(wind(30,800),0,.03,.3);return s
+def exam(): # shhh. Only the clock is allowed to talk
+    s=Song(100,80,wet=.35);hits(s,list(range(80)),lambda:block(),.035,.3)
+    s.pl("c3/1 r/1 g2/1 r/1 | a#2/1 r/1 f2/1 r/1 | g#2/1 r/1 d#3/1 r/1 | g2/1 r/1 b2/1 d3/1 "*5,bass,.45);s.pl("r/16 "+"r/1 d#4+g4?/1 r/1 d#4+g4?/1 | r/1 d4+f4?/1 r/1 d4+f4?/1 | r/1 c4+d#4?/1 r/1 c4+d#4?/1 | r/1 b3+f4?/1 r/1 b3+f4?/1 "*4,pizz,.3,-.3)
+    M="g3/.5 g#3/.5 g3/.5 d#3/.5 c4/1 r/1 | d4/.5 d#4/.5 d4/.5 a#3/.5 f3/1 r/1 | g#3/.5 c4/.5 d#4/1 d4/.5 c4/.5 r/1 | b3/1 d4/.5 b3/.5 g3/2 "
+    s.sing(M,bassoon,.15,-.1,at=16,**BW);s.sing(M,clar,.08,.25,at=48,**BW);s.sing(M,bassoon,.12,-.1,at=64,**BW)
+    s.pl("g5/.5 r/.5 d#5/.5 r/.5 c5/.5 r/1.5 | f5/.5 r/.5 d5/.5 r/.5 a#4/.5 r/1.5 | d#5/.5 r/.5 c5/.5 r/.5 g#4/.5 r/1.5 | d5/.5 b4/.5 g4/.5 f4/.5 r/2 "*2,celesta,.1,.35,at=32)
+    s.sing("d#4+c4+g3/4 d4+a#3+f3/4 d#4+c4+g#3/4 d4+b3+g3/4",aah,.05,0,at=64,**GV);hits(s,[14,46],creak,.05,-.6,1);return s
+ALL=dict(story=story,classroom=classroom,library=library,cemetery=cemetery,woods=woods,pool=pool,museum=museum,kitchen=kitchen,fair=fair,frozen=frozen,ship=ship,maze=maze,halloween=halloween,beach=beach,camp=camp,exam=exam)
 def make(n):return ALL[n]().save(n)
 if __name__=='__main__':
     # a fresh process per tune: the same random numbers, no matter which tunes are made together

@@ -15,7 +15,7 @@ Status: **feature freeze**. Fix bugs and polish, no new features unless the owne
 |---|---|
 | `web/` | the finished game, deployed as it is: `index.html`, `style.css`, `game.js` |
 | `web/data/riddles.json` | **riddle database**, one riddle per line, 8 per picture, the first is always Willow |
-| `web/data/pictures.json` | story texts and the list of pictures (order = menu order) |
+| `web/data/pictures.json` | story texts and the list of pictures (order = menu order, sorted by `build.py hidden`) |
 | `web/levels` `web/story` `web/music` `web/img` | generated, never edit by hand |
 | `studio/build.py` | the only command you need (run it without arguments for help) |
 | `studio/willow/` | library: `draw` lines, light, pencil · `things` props, animals · `people` kids, clothes, poses · `world` rooms, islands, furniture, Stage · `scenery` big one-off pieces |
@@ -30,6 +30,11 @@ Status: **feature freeze**. Fix bugs and polish, no new features unless the owne
 
 ## New level
 `build.py new attic "The attic"` → fill `studio/levels/attic.py` → `build.py attic` → write 8 riddles → `build.py thumb attic x y w` (crop without Willow) → tune in `music.py` → `build.py check` → `python3 tests/play.py attic`.
+
+**Always give the owner the new picture as its own artifact**, so it can be played alone: `build.py solo attic` → publish `out/solo/attic/` as one artifact per picture.
+
+## Order and locks
+Pictures open one after the other: all 8 riddles solved (hint or shown solution counts) opens the next. The order is easy to hard = how much of Willow can be seen (`shows` in `pictures.json`). After every change to Willow's place run `build.py hidden attic`: it measures and sorts. `check` complains if the order is wrong. New pictures: about 8 to 12 % visible, and `pin` her tap area to the visible part (`hidden` prints it).
 
 ## Before a commit
 `python3 studio/build.py check && python3 tests/play.py`. Drawing is deterministic: if you refactor, `build.py all` must leave `git status` clean in `web/`. Pushing to `main` deploys the game.

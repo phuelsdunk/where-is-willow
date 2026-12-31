@@ -14,15 +14,20 @@
 "Not because she wants to be alone. She hides because, this time, somebody always comes looking."
 ],
 "pictures":[
-{"id":"classroom","name":"The classroom","wait":"Lighting the candles…","startX":980},
-{"id":"library","name":"The library","wait":"Waking up the books…","startX":330},
-{"id":"cemetery","name":"The night of the dead","wait":"Inviting the ancestors…","startX":390},
-{"id":"woods","name":"The woods","wait":"Lighting the campfire…","startX":400},
-{"id":"pool","name":"The pool","wait":"Blowing up the rubber ducks…","startX":360},
-{"id":"museum","name":"The museum","wait":"Dusting the dinosaur…","startX":430},
-{"id":"kitchen","name":"The kitchen","wait":"Stirring the soup…","startX":450},
-{"id":"fair","name":"The fair","wait":"Winding up the carousel…","startX":400},
-{"id":"frozen","name":"The frozen lake","wait":"Waiting for the ice…","startX":960},
-{"id":"ship","name":"The ghost ship","wait":"Raising the ragged sails…","startX":400}
+{"id":"museum","name":"The museum","wait":"Dusting the dinosaur…","startX":430,"shows":65.5},
+{"id":"cemetery","name":"The night of the dead","wait":"Inviting the ancestors…","startX":390,"shows":64.4},
+{"id":"library","name":"The library","wait":"Waking up the books…","startX":330,"shows":63.2},
+{"id":"woods","name":"The woods","wait":"Lighting the campfire…","startX":400,"shows":57.3},
+{"id":"pool","name":"The pool","wait":"Blowing up the rubber ducks…","startX":360,"shows":56.3},
+{"id":"classroom","name":"The classroom","wait":"Lighting the candles…","startX":980,"shows":35.7},
+{"id":"kitchen","name":"The kitchen","wait":"Stirring the soup…","startX":450,"shows":34.2},
+{"id":"fair","name":"The fair","wait":"Winding up the carousel…","startX":400,"shows":32.2},
+{"id":"ship","name":"The ghost ship","wait":"Raising the ragged sails…","startX":400,"shows":24.7},
+{"id":"frozen","name":"The frozen lake","wait":"Waiting for the ice…","startX":960,"shows":16.2},
+{"id":"camp","name":"The mountain camp","wait":"Putting up the tents…","startX":400,"shows":11.5},
+{"id":"exam","name":"The big exam","wait":"Handing out the papers…","startX":820,"shows":11.2},
+{"id":"beach","name":"The beach","wait":"Blowing up the swim rings…","startX":420,"shows":10.5},
+{"id":"halloween","name":"Halloween","wait":"Carving the pumpkins…","startX":860,"shows":9.5},
+{"id":"maze","name":"The maze","wait":"Looking for the entrance…","startX":560,"shows":8.3}
 ]
 }

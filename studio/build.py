@@ -9,6 +9,8 @@
   build.py sheet               contact sheets of all kids and things -> docs/img/
   build.py catalog             rewrite the function list in docs/catalog.md
   build.py thumb woods 430 180 560  menu picture from x y width
+  build.py hidden              how much of Willow can one see? Measures all pictures, sorts them from easy to hard
+  build.py solo woods          one picture as its own small game in out/solo/woods, to publish as an artifact and test
   build.py new attic "The attic"    start a new level from the template
 """
 import sys,os,json,ast,subprocess,importlib,shutil
@@ -59,6 +61,30 @@ def thumb(name,x,y,w):
     x,y,w=map(float,(x,y,w));h=w*.75;S=open(WEB+f'levels/{name}.svg').read().replace('viewBox="0 0 1400 1330"',f'viewBox="{x} {y} {w} {h}"',1);open(OUT+'t.svg','w').write(S)
     page('<img src="t.svg" width=1280>',OUT+'t.png',1280,960);Image.open(OUT+'t.png').convert('RGB').resize((640,480),Image.LANCZOS).save(WEB+f'img/{name}.webp',quality=82);print('ok')
 
+def see(name): # Willow as a flat pink shape: whatever is still pink in the finished picture can be seen
+    import io,numpy as np,willow as Q
+    from PIL import Image
+    m=importlib.import_module('levels.'+name);keep=[]
+    m.WIL=lambda p:Q.P(Q.geo(Q.sil(Q.WIL(p))),'#ff00ff','none',0,'data-f="1"');sys.modules['willow.world'].write=lambda n,svg:keep.append(svg);m.scene()
+    f=OUT+f'see-{name}';open(f+'.svg','w').write(keep[0]);open(f+'.html','w').write(f'<body style="margin:0"><img src="see-{name}.svg" width=2800>');chrome(f+'.html',f+'.png',2800,2660)
+    a=np.asarray(Image.open(f+'.png').convert('RGB')).astype(int);y,x=np.where((a[...,0]-a[...,1]>70)&(a[...,2]-a[...,1]>70))
+    if not len(x):return name,0,None
+    return name,round(100*len(x)/4/Q.sil(Q.WIL('walk')).area,1),[int(v/2) for v in(x.min(),y.min(),x.max(),y.max())]
+def hidden(*names):
+    d=read(PIC)
+    with ProcessPoolExecutor(os.cpu_count() or 1,max_tasks_per_child=1) as ex:
+        for name,q,spot in ex.map(see,names or ids()):
+            print(name,q,'% visible at',spot);next(p for p in d['pictures'] if p['id']==name)['shows']=q
+    d['pictures'].sort(key=lambda p:-p.get('shows',0));write_pictures(d);print(' > '.join(p['id'] for p in d['pictures']))
+def solo(name):
+    o=OUT+'solo/'+name;shutil.rmtree(o,ignore_errors=True);d=read(PIC);p=next(p for p in d['pictures'] if p['id']==name)
+    for f in('data','levels','music','img'):os.makedirs(f'{o}/{f}')
+    for f in('style.css','game.js','data/loops.json',f'levels/{name}.svg',f'music/{name}.mp3','img/willow.svg'):shutil.copy(WEB+f,f'{o}/{f}')
+    json.dump(dict(story=[],pictures=[p]),open(o+'/data/pictures.json','w'));json.dump([r for r in read(RID) if r['picture']==name],open(o+'/data/riddles.json','w'))
+    s=open(WEB+'index.html',encoding='utf8').read();import re
+    s=re.sub('<title>.*?</title>',f"<title>{p['name']} (Where is Willow?)</title>",s);s=re.sub('(<meta name="claude:search" content=").*?"',lambda m:m[1]+f"A test version of one picture from the hidden-picture game Where is Willow: {p['name']}. Drag and zoom, find Willow, a grumpy girl with a big striped bow, and solve eight small riddles with hints.\"",s)
+    open(o+'/index.html','w',encoding='utf8').write(s);print(o)
+
 def find(name):
     for i,r in enumerate(q for q in read(RID) if q['picture']==name):print(i,r['name'],'|',r['tag'] or '-',(r['x'],r['y'],r['rx'],r['ry']),'pin' if r['pin'] else '','|',r['ask'])
 def check():
@@ -72,6 +98,8 @@ def check():
         if len(mine)!=8:bad.append(f"{p['id']}: {len(mine)} riddles instead of 8")
         if not mine or mine[0]['name']!='Find Willow':bad.append(p['id']+': the first riddle must be Find Willow')
         elif abs(mine[0]['x']-p['startX'])<289:bad.append(p['id']+': Willow is on the first phone screen, change startX')
+    q=[p.get('shows',0) for p in d['pictures']]
+    if q!=sorted(q,reverse=True):bad.append('pictures are not sorted from easy to hard, run build.py hidden')
     for r in R:
         if set(r)!=K:bad.append(f"{r.get('name')}: wrong fields {set(r)^K}")
         elif not(0<r['x']<1400 and 0<r['y']<1330 and r['rx']>=5 and r['ry']>=5):bad.append(f"{r['picture']}/{r['name']}: bad place")
@@ -122,5 +150,5 @@ def new(name,title):
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a:print(__doc__)
-    elif a[0] in('look','find','check','sheet','catalog','thumb','new'):globals()[a[0]](*a[1:])
+    elif a[0] in('look','find','check','sheet','catalog','thumb','new','hidden','solo'):globals()[a[0]](*a[1:])
     else:build(ids()+['story'] if a==['all'] else a)

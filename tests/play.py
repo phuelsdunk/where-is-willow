@@ -3,7 +3,7 @@
 python3 tests/play.py            everything
 python3 tests/play.py pool fair  only these pictures
 python3 tests/play.py --shots    also save screenshots of every answer to out/"""
-import sys,os,json,threading,functools,http.server,shutil
+import sys,os,re,json,threading,functools,http.server,shutil
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));WEB=ROOT+'/web';OUT=ROOT+'/out';os.makedirs(OUT,exist_ok=True)
 shots='--shots' in sys.argv;only=[a for a in sys.argv[1:] if a[0]!='-']
@@ -19,7 +19,7 @@ with sync_playwright() as p:
     g.on('pageerror',lambda e:ok(0,f'script error: {e}'))
     g.on('response',lambda r:ok(r.status<400 or 'googleapis' in r.url,f'{r.status} {r.url}'))
     # a small window into the game, only for this test
-    js=open(WEB+'/game.js',encoding='utf8').read();end='told?menu():tell();';assert end in js
+    js=open(WEB+'/game.js',encoding='utf8').read();end='told||SOLO?menu():tell();';assert end in js
     g.route('**/game.js',lambda r:r.fulfill(body=js.replace(end,'window.E=s=>eval(s);'+end),content_type='text/javascript'));ev=lambda s:g.evaluate('s=>E(s)',s)
     def loop(n): # the music at both ends of the loop must be the same, or one hears the jump
         g.wait_for_function("E('tune&&tune.buffer')")
@@ -31,6 +31,9 @@ with sync_playwright() as p:
     ok(g.is_visible('#menu'),'menu after the story');ok(ev("air.state==='running'"),'music plays after the first tap');loop('story')
     for n,pic in enumerate(pics['pictures']):
         if only and pic['id'] not in only:continue
+        if only:ev('prog.slice(0,%d).forEach((p,i)=>LEVELS[i].cases.forEach((_,j)=>p.ok.add(j)))'%n);ev('menu()')
+        ok(g.locator('.lv').nth(n).is_enabled(),pic['id']+': opens after the picture before')
+        if n+1<len(pics['pictures']) and not only:ok(g.locator('.lv').nth(n+1).is_disabled(),pic['id']+': the next picture is still locked')
         g.locator('.lv').nth(n).click();g.click('#go');g.wait_for_selector('#world svg');g.wait_for_timeout(350)
         ok(ev('song')==pic['id'],pic['id']+': own music');loop(pic['id'])
         ok(ev("(()=>{const c=CASES[0],x=vw/2+(c.x-v.x)*v.k;return x<0||x>vw})()"),pic['id']+': Willow is on the first screen')
@@ -45,9 +48,8 @@ with sync_playwright() as p:
             ev('pick(0)');ok(box(),'a new riddle opens the box');g.mouse.move(200,300);g.mouse.down();g.mouse.move(200,340);g.mouse.up();ok(not box(),'dragging makes the box small')
             g.click('#pic');ok(box(),'a tap makes the box big');g.mouse.move(200,300);g.mouse.wheel(0,100);g.wait_for_timeout(90);ok(not box(),'zooming makes the box small');g.click('#hint');ok(box(),'the hint opens the box')
         ok(ev('done()'),pic['id']+': all riddles done');print(pic['id'],N,'riddles');g.click('#badge')
-    g.reload();g.wait_for_selector('.lv');ok(any(t.strip()[0]!='0' for t in g.locator('.lv small').all_inner_texts()),'stars are saved')
+    g.reload();g.wait_for_selector('.lv');n=lambda:sum(int(q) for t in g.locator('.lv small').all_inner_texts() for q in re.findall(r'(\d+) of',t));ok(n()>0,'stars are saved')
     if not only:
-        n=lambda:sum(int(t.strip().split()[0]) for t in g.locator('.lv small').all_inner_texts())
         g.click('#wipe');ok(n()>0,'one tap must not clear the stars');g.click('#wipe');ok(n()==0,'two taps clear all stars');ok(g.is_visible('#wipe'),'the clear button stays')
         g.reload();g.wait_for_selector('.lv');ok(n()==0,'stars stay cleared');ok(g.is_disabled('#wipe'),'nothing left to clear')
     b.close()

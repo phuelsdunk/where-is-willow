@@ -12,7 +12,11 @@ const saved=box('willow-2')||{};
 const prog=LEVELS.map(l=>({ok:new Set((saved[l.id]||{}).ok||[]),seen:new Set((saved[l.id]||{}).seen||[])}));
 let told=!!saved.told;
 const keep=()=>box('willow-2',Object.assign({told},...LEVELS.map((l,i)=>({[l.id]:{ok:[...prog[i].ok],seen:[...prog[i].seen]}}))));
-let L=0,LV=LEVELS[0],CASES=LV.cases,solved=prog[0].ok,seen=prog[0].seen,cur=0,W=CASES[0];
+// A picture opens when every riddle of the one before is solved, a shown solution counts too. What somebody already played stays open.
+const full=i=>prog[i].ok.size+prog[i].seen.size>=LEVELS[i].cases.length,open=i=>!i||full(i-1)||prog[i].ok.size+prog[i].seen.size>0;
+const HARD=s=>s>60?'Easy':s>30?'Medium':s>14?'Hard':'Very hard'; // shows = percent of Willow one can see, from build.py hidden
+const SOLO=LEVELS.length<2; // build.py solo: one picture to test, no story and no menu
+let L=Math.max(0,LEVELS.findIndex((_,i)=>!full(i))),LV=LEVELS[0],CASES=LV.cases,solved=prog[0].ok,seen=prog[0].seen,cur=0,W=CASES[0];
 const done=()=>solved.size+seen.size>=CASES.length;
 const $=i=>document.getElementById(i),stage=$('stage'),world=$('world'),halo=$('halo');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -142,19 +146,22 @@ $('page').onpointerup=e=>{if(sx0===null)return;const d=e.clientX-sx0,r=$('page')
 addEventListener('keydown',e=>{if($('story').hidden||e.target.closest('button')&&e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;if(e.key==='ArrowRight'||e.key===' ')turn(pg+1);if(e.key==='ArrowLeft')turn(pg-1)});
 
 // ---- the pictures to choose from
-const MOOD=n=>n===0?'Willow is hiding. In ten places.':n===1?'Found once. She pretends not to care.':n<4?`Found ${n} times. She almost smiled.`:n<7?`Found ${n} times. She has started to count.`:n<10?`Found ${n} times. She hides a little worse now.`:'Found ten times. Somebody always comes looking.';
+const NUM=['ten','eleven','twelve','thirteen','fourteen','fifteen'][LEVELS.length-10]||LEVELS.length;
+const MOOD=n=>n===0?`Willow is hiding. In ${NUM} places.`:n===1?'Found once. She pretends not to care.':n<4?`Found ${n} times. She almost smiled.`:n<7?`Found ${n} times. She has started to count.`:n<LEVELS.length?`Found ${n} times. She hides a little better now.`:`Found ${NUM} times. Somebody always comes looking.`;
 const STAR=(c='#f4cf57',s='#8a6c35')=>`<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${starPath(11)}" fill="${c}" stroke="${s}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const LOCK='<svg viewBox="0 0 24 24" aria-label="Locked" stroke="#403d4a" stroke-width="2" stroke-linejoin="round"><path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11" fill="none"/><path d="M5 11h14v9.5H5Z" fill="#c9bfd4"/></svg>';
 let sure=false;
 function menu(){
+  if(SOLO){if(full(0)){prog[0].ok.clear();prog[0].seen.clear();keep()}return play(0)}
   show('menu');cancelAnimationFrame(raf);
   $('mood').textContent=MOOD(prog.filter(p=>p.ok.has(0)).length);
-  $('levels').innerHTML=LEVELS.map((l,i)=>`<li><button class="lv" data-i="${i}" aria-pressed="${i===L}"><img src="img/${l.id}.webp" alt=""><span><b>${l.name}</b><small>${STAR(prog[i].ok.size?undefined:'#e6dccb',prog[i].ok.size?undefined:'#8b8290')} ${prog[i].ok.size} of ${l.cases.length}</small></span></button></li>`).join('');
+  $('levels').innerHTML=LEVELS.map((l,i)=>!open(i)?`<li><button class="lv" disabled><img src="img/${l.id}.webp" alt=""><span><b>${i+1}. ${l.name}</b><small>${LOCK} ${HARD(l.shows)}</small></span></button></li>`:`<li><button class="lv" data-i="${i}" aria-pressed="${i===L}"><img src="img/${l.id}.webp" alt=""><span><b>${i+1}. ${l.name}</b><small>${STAR(prog[i].ok.size?undefined:'#e6dccb',prog[i].ok.size?undefined:'#8b8290')} ${prog[i].ok.size} of ${l.cases.length} · ${HARD(l.shows)}</small></span></button></li>`).join('');
   sure=false;const any=prog.some(p=>p.ok.size+p.seen.size);$('wipe').disabled=!any;$('wipe').textContent=any?'Clear all stars':'No stars yet';
 }
 $('levels').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;L=+b.dataset.i;const f=document.activeElement===b;menu();if(f)$('levels').querySelectorAll('.lv')[L].focus()};
 $('go').onclick=()=>play(L);$('again').onclick=tell;
 // clearing takes two taps, so nobody loses their stars by accident
-$('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='Really clear all? Tap again';return}for(const p of prog){p.ok.clear();p.seen.clear()}keep();menu();$('wipe').textContent='All stars are cleared'};
+$('wipe').onclick=()=>{if(!sure){sure=true;$('wipe').textContent='Really clear all? The pictures lock again';return}for(const p of prog){p.ok.clear();p.seen.clear()}keep();L=0;menu();$('wipe').textContent='All stars are cleared'};
 let tuck=0,loaded=-1;
 function play(i){
   L=i;LV=LEVELS[i];CASES=LV.cases;solved=prog[i].ok;seen=prog[i].seen;show('game');vw=innerWidth;vh=innerHeight;
@@ -165,7 +172,7 @@ function play(i){
   loaded=-1;svg=null;world.textContent='';$('wait').textContent=LV.wait;$('wait').hidden=false;
   text(`levels/${LV.id}.svg`).then(t=>{if(L!==i)return;svg=toSvg(t);svg.setAttribute('preserveAspectRatio','xMidYMid meet');world.replaceChildren(svg);loaded=i;$('wait').hidden=true;start()}).catch(()=>{$('wait').textContent='The picture did not load. Please go back and try again.'});
 }
-$('badge').onclick=menu;
+$('badge').onclick=()=>SOLO||menu();
 
 // ---- the search
 let n=0,mini=0,back=0,hinted=false;
@@ -201,7 +208,7 @@ function win(shown){
   halo.innerHTML=`<svg viewBox="-85 -85 170 170"><g id="ring"><circle r="57" fill="none" stroke="#fbe9ae" stroke-width="7" opacity=".45"/><path d="M57 0C58 32 32 57 0 57C-32 58 -58 31 -57 0C-57 -32 -31 -58 1 -57C33 -57 58 -31 56 3" fill="none" stroke="#f4cf57" stroke-width="3" stroke-linecap="round"/>${ringOf(12,57,8,'',0)}${ringOf(7,73,4.6,'back',.5)}</g></svg>`;
   halo.classList.add('on');place();
   const all=done();
-  $('t1').textContent=shown?'Here!':W.won;$('t2').textContent=(shown?'Well hidden, wasn’t it? Tap its star later to try again.':W.end);$('next').textContent=all?(L<LEVELS.length-1?'Next picture':'Finish'):'Next';
+  $('t1').textContent=shown?'Here!':W.won;$('t2').textContent=(shown?'Well hidden, wasn’t it? Tap its star later to try again.':W.end);$('next').textContent=all?(SOLO?'Play again':L<LEVELS.length-1?'Next picture':'Finish'):'Next';
   mini=setTimeout(()=>small(true),4200);
   glide({x:W.x,y:W.y+(vh<700?14:0),k:Math.max(v.k,Math.min(vw,vh)/(300*Math.max(.62,haloSize())))},800);
 }
@@ -219,5 +226,5 @@ $('hint').onclick=()=>{
   glide({x:W.x+s*70,y:W.y-55,k},700);
 };
 addEventListener('resize',()=>{vw=innerWidth;vh=innerHeight;if(!$('game').hidden&&svg){clamp();sharpen()}});
-told?menu():tell();
+told||SOLO?menu():tell();
 }).catch(e=>{console.error(e);document.body.insertAdjacentHTML('beforeend','<p class="oops">Willow is hiding too well. Please load the page again.</p>')});

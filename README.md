@@ -1,10 +1,10 @@
 # Where is Willow?
 
-A hidden-picture game about Willow, a grumpy girl with a huge striped bow, who plays hide-and-seek at a school where nobody is normal. A small sad story, ten busy pictures, eighty riddles, and a spooky jazz tune for every picture.
+A hidden-picture game about Willow, a grumpy girl with a huge striped bow, who plays hide-and-seek at a school where nobody is normal. A small sad story, fifteen busy pictures, a hundred and twenty riddles, and a spooky jazz tune for every picture.
 
 **[Play the game](https://phuelsdunk.github.io/where-is-willow/)**
 
-![The menu with ten pictures](docs/img/menu.jpg)
+![The menu](docs/img/menu.jpg)
 ![The kitchen](docs/img/game.jpg)
 
 ## Play it on your own computer

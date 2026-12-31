@@ -218,7 +218,7 @@ def scene():
             if (i,j) in((1,1),(2,1),(1,2)):continue
             x,y=20+i*188,108+j*166;lo,hi=table(x,y,tops.get((i,j),[]),tn);mid='';tn+=1
             if (i,j)==(0,1):
-                a,c=w.p(x+92,y+55);mid='<g id="willow">'+dye(willow('crouch'),dict(k='#66636f',w='#f7eee3',z='#55525e')).join([f'<g transform="translate({a:.1f} {c:.1f}) scale(.8)">','</g>'])+'</g>';pos=(a,c)
+                a,c=w.p(x+92,y+55);mid='<g id="willow">'+WIL('crouch').join([f'<g transform="translate({a:.1f} {c:.1f}) scale(.8)">','</g>'])+'</g>';pos=(a,c)
             elif (i,j)==(3,2):mid=G(cat_loaf(),*w.p(x+80,y+44))
             elif (i,j)==(3,0):mid=G(mon(1),*w.p(x+90,y+44),1.4)
             elif (i,j)==(1,3):mid=G(pk(0),*w.p(x+90,y+40))

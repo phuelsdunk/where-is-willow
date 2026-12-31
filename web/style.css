@@ -71,7 +71,7 @@ body.telling #sound{right:auto;left:12px}
 #clue{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100% - 24px));padding:10px 12px 8px;background:var(--paper);border:2.5px solid var(--line);border-radius:22px 18px 24px 16px/18px 24px 16px 22px}
 #row{display:flex;align-items:center;gap:12px}
 #pic{flex:none;width:56px;height:64px;display:grid;place-items:center;background:#cfc8d8;border:2px solid var(--line);border-radius:14px 16px 12px 18px;padding:4px 2px 0}
-#pic img{width:100%;height:100%;object-fit:contain}#pic svg{width:36px;height:36px;margin-bottom:4px}
+#pic img{width:100%;height:100%;object-fit:contain}#pic svg{width:44px;height:48px;margin-bottom:4px}
 #clue p{margin:0;flex:1;min-height:64px;display:flex;flex-direction:column;justify-content:center;line-height:1.22}#clue b{display:block;font-size:22px;font-weight:400;line-height:1.1;margin-bottom:2px}
 #hint,#next{flex:none;min-height:44px;padding:4px 14px;border:2.5px solid var(--line);border-radius:16px 14px 18px 12px;background:#e3dbe6}
 #next{display:none;background:var(--plum);color:#fff}
@@ -83,7 +83,7 @@ body.telling #sound{right:auto;left:12px}
 #cases .ok path{fill:var(--star);stroke:#8a6c35}
 #cases .seen path{fill:#f8ecc2;stroke:#a08a5a;stroke-dasharray:3 2.4}
 #cases [aria-current=true]{background:#ddd3e2}
-.mini #clue{width:auto;padding:6px 8px}.mini #clue p,.mini #cases{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;overflow:hidden;visibility:hidden}.mini #pic{width:40px;height:46px}.mini #pic svg{width:28px;height:28px}
+.mini #clue{width:auto;padding:6px 8px}.mini #clue p,.mini #cases{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;overflow:hidden;visibility:hidden}.mini #pic{width:40px;height:46px}.mini #pic svg{width:32px;height:35px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .oops{position:fixed;inset:auto 16px 16px;text-align:center;color:#f6f0e5}

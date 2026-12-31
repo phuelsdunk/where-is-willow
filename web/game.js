@@ -185,9 +185,10 @@ function check(px,py){
   clearTimeout(back);back=setTimeout(()=>{if(!found)$('t2').textContent=W.ask},2600);
 }
 const starPath=r=>'M'+Array.from({length:10},(_,i)=>{const q=i%2?r*.48:r,a=i*Math.PI/5;return (q*Math.sin(a)).toFixed(2)+' '+(-q*Math.cos(a)).toFixed(2)}).join('L')+'Z';
-const MAG='<svg viewBox="0 0 24 24" fill="none" stroke="#403d4a" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="#f6f0e5"/><path d="M15 15l6 6"/></svg>',FACE=$('pic').innerHTML;
+// inline style: the <style> inside the picture rounds all line ends on the page and would fill the gaps
+const ASK='<svg viewBox="0 -1.5 24 29" fill="none" aria-hidden="true"><path d="M6 8.2C5.6 .8 18.6 .8 18.2 8.2C18 12.2 12 11.6 12 16.2" stroke="#403d4a" stroke-width="7.4" stroke-linecap="round"/><path d="M6 8.2C5.6 .8 18.6 .8 18.2 8.2C18 12.2 12 11.6 12 16.2" stroke="#f6f0e5" stroke-width="5" stroke-linecap="round"/><path d="M6 8.2C5.6 .8 18.6 .8 18.2 8.2C18 12.2 12 11.6 12 16.2" stroke="#403d4a" stroke-width="5" stroke-dasharray="2.6 2.9" style="stroke-linecap:butt"/><circle cx="12" cy="23.7" r="2.4" fill="#f6f0e5" stroke="#403d4a" stroke-width="1.4"/></svg>',FACE=$('pic').innerHTML;
 function draw(){
-  $('pic').innerHTML=cur?MAG:FACE;$('t1').textContent=W.name;$('t2').textContent=W.ask;
+  $('pic').innerHTML=cur?ASK:FACE;$('t1').textContent=W.name;$('t2').textContent=W.ask;
   $('cases').innerHTML=CASES.map((c,i)=>`<li><button data-i="${i}" class="${solved.has(i)?'ok':seen.has(i)?'seen':''}" aria-current="${i===cur}" aria-label="Riddle ${i+1}: ${c.name}${solved.has(i)?', solved':seen.has(i)?', solution shown':''}"><svg viewBox="-13 -13 26 26"><path d="${starPath(11)}"/></svg></button></li>`).join('');
 }
 function pick(i){
